@@ -25,7 +25,7 @@ of a start or a stop codon. deeprok then enumerates every open reading frame in
 the sequence and scores each one from those per-base predictions, using an HMM
 that also scores the gaps and overlaps between neighbouring ORFs. The genes it
 reports are the highest-scoring combination of non-conflicting ORFs across the
-whole sequence, rather than each ORF judged on its own.
+whole sequence.
 
 Picking the right start codon is the hardest part, so a second pass handles it
 separately. deeprok takes the genes it was most confident about in the first
@@ -41,10 +41,6 @@ examples come from the genome being annotated, nothing external is needed.
 ```bash
 conda install -c conda-forge -c bioconda deeprok
 ```
-
-> **Not published yet** — the bioconda recipe is under review
-> ([bioconda-recipes#70340](https://github.com/bioconda/bioconda-recipes/pull/70340)).
-> Until it is merged, use the from-source install below and ignore this block.
 
 The model weights (4.6 MB) ship inside the package; nothing is downloaded at run
 time.
