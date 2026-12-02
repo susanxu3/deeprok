@@ -144,7 +144,7 @@ paper share 4,233 of ~4,250 calls; 706 vs 705 errors against the reference).
 
 ## Citation
 
-TBD.
+Xu Q, Li H, Shaw J. deeprok: highly accurate prokaryotic gene prediction through deep learning and overlap-aware decoding. bioRxiv 2026.11.21.768321 (2026). https://doi.org/10.64898/2026.11.21.768321
 
 ## License
 
