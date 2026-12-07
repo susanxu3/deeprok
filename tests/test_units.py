@@ -48,7 +48,7 @@ def test_bundled_model_matches_card():
     card = model_card()
     blob = data_path("model.pt").read_bytes()
     assert hashlib.sha256(blob).hexdigest() == card["sha256"]
-    assert card["n_parameters"] == 1145313
+    assert card["n_parameters"] == 1142529
 
 
 def test_core_in_sync():

@@ -153,9 +153,8 @@ def _open_text(path: Path, label: str):
 def read_fasta(path: Path, label: Optional[str] = None, log: Callable = _log_default) -> Dict[str, str]:
     """seqid (first header token) -> upper-case sequence, in file order.
 
-    Upper-casing matters: the network was trained on upper-case RefSeq sequence
-    (lower case switches on its soft-mask channel) and the decoder only recognises
-    upper-case start/stop codons.
+    Upper-casing matters: the decoder only recognises upper-case start/stop codons
+    (the network itself encodes lower case like upper case).
 
     Raises InputError with a one-line, user-facing reason for anything that is not
     a nucleotide FASTA: truncated or corrupt compressed files, FASTQ / GFF /

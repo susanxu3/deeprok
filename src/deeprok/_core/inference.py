@@ -13,7 +13,11 @@ import numpy as np
 import torch
 
 from .hmm_posterior_utils import tile_predict_v4_distribution
-from .model_v4 import ProkaryoticModelV4, load_prokaryotic_model_v4_from_checkpoint
+from .model_v4 import (
+    ProkaryoticModelV4,
+    infer_input_flags_from_size,
+    load_prokaryotic_model_v4_from_checkpoint,
+)
 
 def _nn_probs_manifest_path(cache_dir: Path) -> Path:
     return cache_dir / "nn_probs_manifest.json"
@@ -73,8 +77,8 @@ def tile_predict_v4(
     original length (replaces ~10 kb tiling).
     """
     if sd_channel is None:
-        sd_channel = bool(getattr(model, "_sd_channel", False)) or model.inp_size in (13, 16)
-    phase_channel = bool(getattr(model, "_phase_channel", False)) or model.inp_size in (15, 16)
+        sd_channel = bool(getattr(model, "_sd_channel", False)) or infer_input_flags_from_size(model.inp_size)[0]
+    phase_channel = bool(getattr(model, "_phase_channel", False)) or infer_input_flags_from_size(model.inp_size)[1]
     numb_conv = len(model.conv_layers) + 1
     return tile_predict_v4_distribution(
         model,
@@ -106,7 +110,6 @@ def _load_checkpoint(
     except TypeError:
         ckpt = torch.load(path, map_location="cpu")
     state = ckpt.get("model_state_dict", ckpt)
-    ckpt_inp = int(state["initial_conv.weight"].shape[1]) if "initial_conv.weight" in state else 12
     model = load_prokaryotic_model_v4_from_checkpoint(
         path,
         pool_size=pool_size,
@@ -114,10 +117,10 @@ def _load_checkpoint(
         numb_conv=numb_conv,
         numb_lstm=numb_lstm,
         device=device,
-        inp_size=ckpt_inp,
     )
-    sd_channel = bool(ckpt.get("enable_sd_channel", model.inp_size in (13, 16)))
-    phase_channel = bool(ckpt.get("enable_phase_channel", model.inp_size in (15, 16)))
+    sd_flag, phase_flag = infer_input_flags_from_size(model.inp_size)
+    sd_channel = bool(ckpt.get("enable_sd_channel", sd_flag))
+    phase_channel = bool(ckpt.get("enable_phase_channel", phase_flag))
     model._sd_channel = sd_channel  # type: ignore[attr-defined]
     model._phase_channel = phase_channel  # type: ignore[attr-defined]
     return model
