@@ -19,7 +19,7 @@
 ```
 ##gff-version 3
 ##sequence-region NC_000913.3 1 4641652
-# deeprok version: 0.1.2
+# deeprok version: 0.1.3
 # model: prok666_keephyp (sha256 7081f5ad1b15)
 # mode: single
 # translation table: 11

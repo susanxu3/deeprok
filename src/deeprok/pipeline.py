@@ -1,8 +1,10 @@
 """The prediction pipeline, in memory.
 
 Same steps and settings as the research pipeline that produced the paper numbers
-(``cluster/redecode_keephyp666_stats.sbatch``, job 29683), which ran them as five
-scripts exchanging files:
+(``cluster/startbonus0_check.sbatch``, job 36610: job 29683 with
+``--start-type-bonus-scale 0``, so the start-codon frequency enters only once,
+through the START emission; its pass 2 reused 29683's ranker scores), which ran
+them as five scripts exchanging files:
 
   1. network forward pass over 50-kb phase-aligned tiles, centre-stitched
      -> per-base (L, 11) probabilities                 [save_nn_probs.py]
@@ -284,12 +286,11 @@ def _decode(contigs, probs, stats, overlap_probs, *, min_nt, start_emission_scal
     """One segmental decode over all contigs (decode_genome_from_nn_probs, in memory)."""
     from ._core.decode_from_nn_probs import build_length_model
     from ._core.hmm_duration_decode import (annotate_strategy_a_segmental,
-                                            default_start_type_bonus, segmental_overlap_range)
+                                            segmental_overlap_range)
     length_model = build_length_model(stats, overlap_probs, min_gene_len=min_nt,
                                       max_gene_len=max_gene_len,
                                       max_overlap_depth=max_overlap_depth,
                                       overlap_tail_scale=OVERLAP_TAIL_SCALE)
-    start_bonus = default_start_type_bonus(stats)
     overlaps = segmental_overlap_range(max_overlap_depth)
     genes: List[dict] = []
     for name, seq in contigs.items():
@@ -299,7 +300,7 @@ def _decode(contigs, probs, stats, overlap_probs, *, min_nt, start_emission_scal
             alpha=alpha, use_codon_c=True,
             same_strand_max_ov=max_overlap_depth, opposite_max_ov=max_overlap_depth,
             start_emission_scale=start_emission_scale, min_nt=min_nt,
-            allowed_overlaps=overlaps, start_type_bonus=start_bonus,
+            allowed_overlaps=overlaps, start_type_bonus=None,
             overlap_probs=overlap_probs, duration_lambda=0.0,
             gene_length_lambda=0.0, gene_length_center=False, gene_entry_bonus=0.0,
             boundary_emit_floor=None, overlap_emission_scale=1.0,
